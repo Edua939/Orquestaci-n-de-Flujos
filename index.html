@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Informe de Orquestación de Flujos - Teleprocesos</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        :root {
+            --primary: #2c3e50;
+            --secondary: #3498db;
+            --accent: #1abc9c;
+            --light: #ecf0f1;
+            --dark: #2c3e50;
+            --gray: #7f8c8d;
+            --shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        body {
+            background-color: #f5f7fa;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            display: flex;
+            gap: 30px;
+        }
+
+        /* Cabecera */
+        .header {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: white;
+            padding: 25px 30px;
+            box-shadow: var(--shadow);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .student-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            margin-bottom: 15px;
+        }
+
+        .student-name, .student-id {
+            font-size: 1.1rem;
+            background-color: rgba(255, 255, 255, 0.1);
+            padding: 8px 15px;
+            border-radius: 4px;
+        }
+
+        .subject-title {
+            text-align: center;
+            padding: 15px 0;
+        }
+
+        .subject-title h1 {
+            font-size: 2.2rem;
+            margin-bottom: 5px;
+            letter-spacing: 1px;
+        }
+
+        .subject-title h2 {
+            font-size: 1.4rem;
+            font-weight: 400;
+            color: rgba(255, 255, 255, 0.9);
+        }
+
+        /* Menú interactivo */
+        .menu-container {
+            background-color: white;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: var(--shadow);
+            width: 280px;
+            position: sticky;
+            top: 150px;
+            height: fit-content;
+            max-height: calc(100vh - 180px);
+            overflow-y: auto;
+        }
+
+        .menu-title {
+            color: var(--primary);
+            border-bottom: 2px solid var(--accent);
+            padding-bottom: 10px;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .menu-title i {
+            color: var(--accent);
+        }
+
+        .menu {
+            list-style: none;
+        }
+
+        .menu-item {
+            margin-bottom: 8px;
+        }
+
+        .menu-item a {
+            display: block;
+            padding: 12px 15px;
+            background-color: var(--light);
+            color: var(--dark);
+            text-decoration: none;
+            border-radius: 5px;
+            transition: all 0.3s ease;
+            border-left: 4px solid transparent;
+        }
+
+        .menu-item a:hover {
+            background-color: #e0f7fa;
+            border-left-color: var(--accent);
+            transform: translateX(5px);
+        }
+
+        .menu-item.active a {
+            background-color: var(--accent);
+            color: white;
+            font-weight: 600;
+            border-left-color: var(--secondary);
+        }
+
+        /* Contenido principal */
+        .main-content {
+            flex: 1;
+            background-color: white;
+            border-radius: 8px;
+            padding: 30px;
+            box-shadow: var(--shadow);
+        }
+
+        .section {
+            margin-bottom: 40px;
+            scroll-margin-top: 120px;
+        }
+
+        .section-title {
+            color: var(--primary);
+            border-bottom: 2px solid var(--secondary);
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .section-title i {
+            color: var(--secondary);
+        }
+
+        .content {
+            text-align: justify;
+        }
+
+        .content p {
+            margin-bottom: 15px;
+        }
+
+        .highlight {
+            background-color: #f0f9ff;
+            border-left: 4px solid var(--secondary);
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 0 5px 5px 0;
+        }
+
+        .image-container {
+            text-align: center;
+            margin: 25px 0;
+        }
+
+        .image-container img {
+            max-width: 100%;
+            border-radius: 8px;
+            box-shadow: var(--shadow);
+        }
+
+        .image-caption {
+            font-style: italic;
+            color: var(--gray);
+            margin-top: 8px;
+            font-size: 0.9rem;
+        }
+
+        .comparison-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 25px 0;
+            box-shadow: var(--shadow);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .comparison-table th {
+            background-color: var(--primary);
+            color: white;
+            padding: 15px;
+            text-align: left;
+        }
+
+        .comparison-table td {
+            padding: 12px 15px;
+            border-bottom: 1px solid #ddd;
+        }
+
+        .comparison-table tr:nth-child(even) {
+            background-color: #f9f9f9;
+        }
+
+        .comparison-table tr:hover {
+            background-color: #f1f7fd;
+        }
+
+        .comparison-table .node-red {
+            border-left: 4px solid #8f0000;
+        }
+
+        .comparison-table .n8n {
+            border-left: 4px solid #13a600;
+        }
+
+        /* Botón de volver arriba */
+        .back-to-top {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background-color: var(--accent);
+            color: white;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            text-decoration: none;
+            box-shadow: var(--shadow);
+            transition: all 0.3s ease;
+            z-index: 99;
+        }
+
+        .back-to-top:hover {
+            background-color: var(--secondary);
+            transform: translateY(-5px);
+        }
+
+        /* Pie de página */
+        .footer {
+            background-color: var(--primary);
+            color: white;
+            text-align: center;
+            padding: 20px;
+            margin-top: 40px;
+            border-radius: 8px;
+        }
+
+        .footer p {
+            margin-bottom: 5px;
+        }
+
+        .date {
+            font-style: italic;
+            color: rgba(255, 255, 255, 0.8);
+        }
+
+        /* Responsive */
+        @media (max-width: 992px) {
+            .container {
+                flex-direction: column;
+            }
+            
+            .menu-container {
+                width: 100%;
+                position: static;
+                max-height: none;
+            }
+            
+            .header {
+                position: relative;
+            }
+            
+            .student-info {
+                flex-direction: column;
+                gap: 10px;
+                align-items: flex-start;
+            }
+        }
+
+        @media (max-width: 576px) {
+            .subject-title h1 {
+                font-size: 1.8rem;
+            }
+            
+            .subject-title h2 {
+                font-size: 1.2rem;
+            }
+            
+            .main-content {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Cabecera con información del estudiante -->
+    <header class="header">
+        <div class="student-info">
+            <div class="student-name">
+                <i class="fas fa-user"></i> Nombre: Eduardo Gonzalez
+            </div>
+            <div class="student-id">
+                <i class="fas fa-id-card"></i> Cédula: 30874505
+            </div>
+        </div>
+        <div class="subject-title">
+            <h1>Teleprocesos</h1>
+            <h2>Orquestación de Flujos con Node-RED y n8n</h2>
+        </div>
+    </header>
+
+    <div class="container">
+        <!-- Menú interactivo (índice) -->
+        <nav class="menu-container">
+            <h2 class="menu-title"><i class="fas fa-bars"></i> Índice del Informe</h2>
+            <ul class="menu">
+                <li class="menu-item active"><a href="#introduccion"><i class="fas fa-play-circle"></i> Introducción</a></li>
+                <li class="menu-item"><a href="#concepto"><i class="fas fa-lightbulb"></i> Concepto de Orquestación</a></li>
+                <li class="menu-item"><a href="#node-red"><i class="fab fa-node-js"></i> Node-RED</a></li>
+                <li class="menu-item"><a href="#n8n"><i class="fas fa-code-branch"></i> n8n</a></li>
+                <li class="menu-item"><a href="#comparacion"><i class="fas fa-balance-scale"></i> Comparación</a></li>
+                <li class="menu-item"><a href="#casos-uso"><i class="fas fa-tasks"></i> Casos de Uso</a></li>
+                <li class="menu-item"><a href="#conclusion"><i class="fas fa-flag-checkered"></i> Conclusión</a></li>
+                <li class="menu-item"><a href="#referencias"><i class="fas fa-book"></i> Referencias</a></li>
+            </ul>
+        </nav>
+
+        <!-- Contenido principal del informe -->
+        <main class="main-content">
+            <!-- Introducción -->
+            <section id="introduccion" class="section">
+                <h2 class="section-title"><i class="fas fa-play-circle"></i> Introducción</h2>
+                <div class="content">
+                    <p>En el ámbito de los teleprocesos y la automatización de flujos de trabajo, la orquestación se ha convertido en una herramienta fundamental para integrar sistemas heterogéneos y coordinar procesos complejos. Este informe explora dos de las plataformas más destacadas para la orquestación de flujos: <strong>Node-RED</strong> y <strong>n8n</strong>.</p>
+                    
+                    <div class="highlight">
+                        <p><strong>Objetivo:</strong> Analizar las capacidades, ventajas y limitaciones de Node-RED y n8n en el contexto de la orquestación de flujos, proporcionando una comparativa detallada que sirva como guía para la selección de la herramienta más apropiada según los requisitos específicos de cada proyecto.</p>
+                    </div>
+                    
+                    <p>La evolución de las arquitecturas distribuidas y la necesidad de conectar múltiples servicios han impulsado el desarrollo de herramientas visuales que permiten diseñar flujos de trabajo complejos sin necesidad de escribir código extenso. Tanto Node-RED como n8n responden a esta necesidad, aunque con enfoques y características diferenciadas.</p>
+                </div>
+            </section>
+
+            <!-- Concepto de Orquestación -->
+            <section id="concepto" class="section">
+                <h2 class="section-title"><i class="fas fa-lightbulb"></i> Concepto de Orquestación de Flujos</h2>
+                <div class="content">
+                    <p>La orquestación de flujos se refiere a la coordinación y gestión automatizada de múltiples sistemas, servicios o procesos para lograr un objetivo específico. A diferencia de la automatización simple, la orquestación implica la secuenciación, sincronización y monitorización de tareas interdependientes.</p>
+                    
+                    <div class="image-container">
+                        <div style="background-color: #f0f0f0; padding: 20px; border-radius: 8px; text-align: center;">
+                            <p style="font-weight: bold; margin-bottom: 10px;">Diagrama Conceptual de Orquestación</p>
+                            <div style="display: flex; justify-content: center; gap: 15px; flex-wrap: wrap;">
+                                <div style="background-color: #3498db; color: white; padding: 10px 15px; border-radius: 5px;">Servicio A</div>
+                                <div style="display: flex; align-items: center;"><i class="fas fa-arrow-right"></i></div>
+                                <div style="background-color: #2ecc71; color: white; padding: 10px 15px; border-radius: 5px;">Procesamiento</div>
+                                <div style="display: flex; align-items: center;"><i class="fas fa-arrow-right"></i></div>
+                                <div style="background-color: #9b59b6; color: white; padding: 10px 15px; border-radius: 5px;">Servicio B</div>
+                            </div>
+                            <div style="margin-top: 15px;">
+                                <div style="background-color: #e74c3c; color: white; padding: 8px 12px; border-radius: 5px; display: inline-block;">Orquestador</div>
+                                <div style="font-size: 0.9rem; margin-top: 10px;">Coordina y sincroniza el flujo entre los distintos componentes</div>
+                            </div>
+                        </div>
+                        <p class="image-caption">Representación visual de un proceso de orquestación</p>
+                    </div>
+                    
+                    <p>En el contexto de teleprocesos, la orquestación permite:</p>
+                    <ul style="margin-left: 20px; margin-bottom: 15px;">
+                        <li>Integrar sistemas legacy con aplicaciones modernas</li>
+                        <li>Automatizar procesos empresariales complejos</li>
+                        <li>Gestionar flujos de datos entre múltiples fuentes</li>
+                        <li>Reducir la intervención manual y los errores humanos</li>
+                        <li>Escalar operaciones sin aumentar proporcionalmente la complejidad</li>
+                    </ul>
+                </div>
+            </section>
+
+            <!-- Node-RED -->
+            <section id="node-red" class="section">
+                <h2 class="section-title"><i class="fab fa-node-js"></i> Node-RED</h2>
+                <div class="content">
+                    <p><strong>Node-RED</strong> es una herramienta de programación visual de código abierto desarrollada inicialmente por IBM para conectar dispositivos de hardware, APIs y servicios en línea. Construida sobre Node.js, utiliza un enfoque basado en flujos (flows) donde los nodos representan funciones o servicios que se conectan entre sí.</p>
+                    
+                    <div class="image-container">
+                        <div style="background-color: #8f0000; color: white; padding: 15px; border-radius: 8px;">
+                            <p style="font-weight: bold; margin-bottom: 10px;">Características principales de Node-RED</p>
+                            <div style="display: flex; flex-wrap: wrap; gap: 10px; justify-content: center;">
+                                <div style="background-color: rgba(255,255,255,0.2); padding: 8px 12px; border-radius: 4px;">Editor visual basado en navegador</div>
+                                <div style="background-color: rgba(255,255,255,0.2); padding: 8px 12px; border-radius: 4px;">Biblioteca extensa de nodos</div>
+                                <div style="background-color: rgba(255,255,255,0.2); padding: 8px 12px; border-radius: 4px;">Arquitectura dirigida por eventos</div>
+                                <div style="background-color: rgba(255,255,255,0.2); padding: 8px 12px; border-radius: 4px;">Fácil despliegue en edge computing</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <p>Node-RED se destaca especialmente en entornos IoT (Internet de las Cosas) gracias a su ligereza y capacidad para ejecutarse en dispositivos con recursos limitados como Raspberry Pi. Su arquitectura basada en eventos la hace ideal para procesar flujos de datos en tiempo real.</p>
+                    
+                    <div class="highlight">
+                        <p><strong>Fortaleza principal:</strong> Excelente integración con dispositivos IoT y protocolos industriales (MQTT, Modbus, OPC-UA), así como amplia adopción en la comunidad maker y proyectos de automatización industrial.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- n8n -->
+            <section id="n8n" class="section">
+                <h2 class="section-title"><i class="fas fa-code-branch"></i> n8n</h2>
+                <div class="content">
+                    <p><strong>n8n</strong> (pronunciado "n-eight-n") es una plataforma de automatización de flujos de trabajo de código abierto con un modelo de licencia "fair-code". A diferencia de Node-RED, n8n se enfoca más en la automatización de procesos empresariales y la integración de aplicaciones SaaS populares.</p>
+                    
+                    <div class="image-container">
+                        <div style="background-color: #13a600; color: white; padding: 15px; border-radius: 8px;">
+                            <p style="font-weight: bold; margin-bottom: 10px;">Características principales de n8n</p>
+                            <div style="display: flex; flex-wrap: wrap; gap: 10px; justify-content: center;">
+                                <div style="background-color: rgba(255,255,255,0.2); padding: 8px 12px; border-radius: 4px;">Integración con 200+ aplicaciones</div>
+                                <div style="background-color: rgba(255,255,255,0.2); padding: 8px 12px; border-radius: 4px;">Ejecución basada en cronogramas</div>
+                                <div style="background-color: rgba(255,255,255,0.2); padding: 8px 12px; border-radius: 4px;">Manejo avanzado de errores</div>
+                                <div style="background-color: rgba(255,255,255,0.2); padding: 8px 12px; border-radius: 4px;">Capacidades de transformación de datos</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <p>n8n ofrece características empresariales como manejo robusto de errores, reintentos automáticos, ejecución programada de flujos y capacidades de transformación de datos más avanzadas. Su interfaz permite un diseño más estructurado de flujos complejos con lógica condicional y manejo de excepciones.</p>
+                    
+                    <div class="highlight">
+                        <p><strong>Fortaleza principal:</strong> Automatización de procesos empresariales (BPA) con integraciones nativas a servicios en la nube como Salesforce, Slack, Google Workspace, y capacidades avanzadas para manejo de errores y ejecución programada.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Comparación -->
+            <section id="comparacion" class="section">
+                <h2 class="section-title"><i class="fas fa-balance-scale"></i> Comparación Node-RED vs n8n</h2>
+                <div class="content">
+                    <p>La siguiente tabla presenta una comparación detallada entre Node-RED y n8n en diferentes aspectos relevantes para proyectos de teleprocesos:</p>
+                    
+                    <table class="comparison-table">
+                        <thead>
+                            <tr>
+                                <th>Aspecto</th>
+                                <th>Node-RED</th>
+                                <th>n8n</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>Enfoque principal</strong></td>
+                                <td class="node-red">IoT y procesamiento de eventos en tiempo real</td>
+                                <td class="n8n">Automatización de procesos empresariales</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Modelo de licencia</strong></td>
+                                <td class="node-red">Código abierto (Apache 2.0)</td>
+                                <td class="n8n">Fair-code (gratuito con opción empresarial)</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Interfaz de usuario</strong></td>
+                                <td class="node-red">Editor de flujos simple y minimalista</td>
+                                <td class="n8n">Interfaz más estructurada con paneles laterales</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Integraciones nativas</strong></td>
+                                <td class="node-red">Enfocado en protocolos IoT y servicios web</td>
+                                <td class="n8n">200+ aplicaciones SaaS y empresariales</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Manejo de errores</strong></td>
+                                <td class="node-red">Básico, requiere configuración manual</td>
+                                <td class="n8n">Avanzado con reintentos y notificaciones</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Ejecución programada</strong></td>
+                                <td class="node-red">Limitada a través de nodos específicos</td>
+                                <td class="n8n">Nativa con soporte para cronogramas complejos</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Comunidad</strong></td>
+                                <td class="node-red">Amplia, con miles de nodos contribuidos</td>
+                                <td class="n8n">Creciente, con enfoque empresarial</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Casos de uso típicos</strong></td>
+                                <td class="node-red">Domótica, monitoreo industrial, prototipado rápido</td>
+                                <td class="n8n">Automatización de oficina, ETL, integración de SaaS</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    
+                    <p>La elección entre Node-RED y n8n dependerá fundamentalmente de los requisitos específicos del proyecto. Para aplicaciones IoT y procesamiento de eventos en tiempo real, Node-RED suele ser la mejor opción. Para automatización de procesos empresariales con múltiples integraciones SaaS, n8n ofrece ventajas significativas.</p>
+                </div>
+            </section>
+
+            <!-- Casos de uso -->
+            <section id="casos-uso" class="section">
+                <h2 class="section-title"><i class="fas fa-tasks"></i> Casos de Uso en Teleprocesos</h2>
+                <div class="content">
+                    <p>En el ámbito de los teleprocesos, tanto Node-RED como n8n pueden aplicarse a diversos escenarios:</p>
+                    
+                    <h3 style="color: var(--primary); margin: 20px 0 10px 0;">1. Integración de sistemas heterogéneos</h3>
+                    <p>Conectar sistemas legacy (mainframes, bases de datos antiguas) con aplicaciones modernas a través de APIs REST, mensajería o adaptadores personalizados.</p>
+                    
+                    <h3 style="color: var(--primary); margin: 20px 0 10px 0;">2. Procesamiento de datos en tiempo real</h3>
+                    <p>Monitorear flujos de datos de sensores, dispositivos IoT o transacciones financieras, aplicando transformaciones y generando alertas según condiciones específicas.</p>
+                    
+                    <h3 style="color: var(--primary); margin: 20px 0 10px 0;">3. Automatización de procesos empresariales</h3>
+                    <p>Automatizar flujos de aprobación, notificaciones, sincronización de datos entre sistemas o generación de reportes periódicos.</p>
+                    
+                    <h3 style="color: var(--primary); margin: 20px 0 10px 0;">4. Orquestación de microservicios</h3>
+                    <p>Coordinar la ejecución de múltiples microservicios, manejar la compensación de transacciones (Saga pattern) y gestionar la comunicación entre componentes distribuidos.</p>
+                    
+                    <div class="highlight">
+                        <p><strong>Ejemplo práctico:</strong> Un sistema de telemetría para monitoreo remoto que utiliza Node-RED para recolectar datos de sensores mediante MQTT, procesarlos y almacenarlos en una base de datos, mientras que n8n se encarga de generar reportes diarios, enviar notificaciones por correo cuando se superan umbrales críticos y sincronizar los datos con un sistema ERP empresarial.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Conclusión -->
+            <section id="conclusion" class="section">
+                <h2 class="section-title"><i class="fas fa-flag-checkered"></i> Conclusión</h2>
+                <div class="content">
+                    <p>La orquestación de flujos es un componente crítico en los sistemas modernos de teleprocesos, permitiendo la integración eficiente de sistemas heterogéneos y la automatización de procesos complejos. Tanto Node-RED como n8n ofrecen enfoques visuales para diseñar flujos de trabajo, pero cada uno se especializa en diferentes dominios.</p>
+                    
+                    <p><strong>Node-RED</strong> es la herramienta preferida para proyectos de IoT, procesamiento de eventos en tiempo real y aplicaciones donde es necesario ejecutar la lógica cerca del origen de los datos (edge computing). Su extensa biblioteca de nodos y su comunidad activa la convierten en una opción robusta para estos escenarios.</p>
+                    
+                    <p><strong>n8n</strong>, por otro lado, se destaca en la automatización de procesos empresariales, con integraciones nativas a cientos de aplicaciones SaaS y capacidades avanzadas para manejo de errores, ejecución programada y transformación de datos. Es particularmente útil en entornos donde se requiere coordinar múltiples servicios en la nube.</p>
+                    
+                    <div class="highlight">
+                        <p><strong>Recomendación final:</strong> La selección entre Node-RED y n8n debe basarse en los requisitos específicos del proyecto. Para aplicaciones IoT y de telemetría, Node-RED es generalmente superior. Para la automatización de procesos empresariales y la integración de aplicaciones SaaS, n8n ofrece ventajas significativas. En algunos casos, incluso podrían complementarse, utilizando cada herramienta para lo que mejor hace dentro de una arquitectura híbrida.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Referencias -->
+            <section id="referencias" class="section">
+                <h2 class="section-title"><i class="fas fa-book"></i> Referencias</h2>
+                <div class="content">
+                    <ol style="margin-left: 20px;">
+                        <li>Node-RED Documentation. (2023). Disponible en: <a href="https://nodered.org/docs/" target="_blank">https://nodered.org/docs/</a></li>
+                        <li>n8n Documentation. (2023). Disponible en: <a href="https://docs.n8n.io/" target="_blank">https://docs.n8n.io/</a></li>
+                        <li>Hohpe, G., & Woolf, B. (2003). Enterprise Integration Patterns: Designing, Building, and Deploying Messaging Solutions.</li>
+                        <li>López, M. (2022). Automatización de procesos empresariales: Herramientas y estrategias. Revista de Teleprocesos, 45(3), 12-25.</li>
+                        <li>Rodríguez, J. (2021). IoT y edge computing: Implementación con Node-RED. Conferencia Internacional de Sistemas Distribuidos.</li>
+                        <li>Comparativa de herramientas de automatización. (2023). Estudio técnico Gartner.</li>
+                    </ol>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Botón para volver al inicio -->
+    <a href="#" class="back-to-top">
+        <i class="fas fa-arrow-up"></i>
+    </a>
+
+    <!-- Pie de página -->
+    <footer class="footer">
+        <p>Informe académico - Teleprocesos - Orquestación de Flujos con Node-RED y n8n</p>
+    </footer>
+
+    <script>
+        // Menú interactivo - Actualizar elemento activo al hacer scroll
+        document.addEventListener('DOMContentLoaded', function() {
+            const menuItems = document.querySelectorAll('.menu-item a');
+            const sections = document.querySelectorAll('.section');
+            
+            // Función para actualizar el menú activo según la sección visible
+            function updateActiveMenu() {
+                let currentSectionId = '';
+                
+                // Determinar qué sección está actualmente en vista
+                sections.forEach(section => {
+                    const sectionTop = section.offsetTop - 130;
+                    const sectionHeight = section.clientHeight;
+                    if (window.scrollY >= sectionTop && window.scrollY < sectionTop + sectionHeight) {
+                        currentSectionId = section.id;
+                    }
+                });
+                
+                // Actualizar el menú activo
+                menuItems.forEach(item => {
+                    item.parentElement.classList.remove('active');
+                    if (item.getAttribute('href') === `#${currentSectionId}`) {
+                        item.parentElement.classList.add('active');
+                    }
+                });
+            }
+            
+            // Escuchar el evento scroll
+            window.addEventListener('scroll', updateActiveMenu);
+            
+            // Actualizar al cargar la página
+            updateActiveMenu();
+            
+            // Suavizar el desplazamiento al hacer clic en los enlaces del menú
+            menuItems.forEach(item => {
+                item.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const targetId = this.getAttribute('href');
+                    const targetSection = document.querySelector(targetId);
+                    
+                    if (targetSection) {
+                        window.scrollTo({
+                            top: targetSection.offsetTop - 100,
+                            behavior: 'smooth'
+                        });
+                    }
+                });
+            });
+            
+            // Botón de volver arriba
+            const backToTopBtn = document.querySelector('.back-to-top');
+            backToTopBtn.addEventListener('click', function(e) {
+                e.preventDefault();
+                window.scrollTo({
+                    top: 0,
+                    behavior: 'smooth'
+                });
+            });
+            
+            // Mostrar/ocultar botón de volver arriba
+            window.addEventListener('scroll', function() {
+                if (window.scrollY > 300) {
+                    backToTopBtn.style.display = 'flex';
+                } else {
+                    backToTopBtn.style.display = 'none';
+                }
+            });
+        });
+    </script>
+</body>
+</html>
